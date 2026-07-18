@@ -6,10 +6,15 @@ import mongoose from "mongoose";
  * Helper: stream a file Buffer to Cloudinary and resolve with the result.
  * resource_type "auto" lets Cloudinary handle PDFs, images, docs, etc.
  */
-const streamUpload = (buffer) =>
+
+const streamUpload = (buffer, publicId) =>
   new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
-      { resource_type: "auto", folder: "studyvault" },
+      {
+        resource_type: "auto",
+        folder: "studyvault",
+        public_id: publicId, // ✅ custom filename here
+      },
       (error, result) => (result ? resolve(result) : reject(error)),
     );
     uploadStream.end(buffer);
@@ -54,7 +59,14 @@ export const uploadResource = async (req, res) => {
     }
 
     // ✅ Validate required fields
-    if (!year || !semester || !branch || !subject || !category || moduleArray.length === 0) {
+    if (
+      !year ||
+      !semester ||
+      !branch ||
+      !subject ||
+      !category ||
+      moduleArray.length === 0
+    ) {
       return res.status(400).json({
         message: "All fields are required.",
       });
@@ -76,15 +88,27 @@ export const uploadResource = async (req, res) => {
     // if (!req.body.description?.trim()) {
     //   return res.status(400).json({ message: "Description is required." });
     // }
+    // ✅ create custom filename
+    const clean = (str) =>
+      str
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-zA-Z0-9_]/g, "")
+        .toUpperCase();
+
+    const baseName = `${clean(year)}_${clean(branch)}_${clean(subject)}_${clean(req.user.name)}`;
+
+    // ✅ avoid overwrite
+    const customFileName = `${baseName}_${Date.now()}`;
 
     // 1. Upload the in-memory buffer to Cloudinary
-    const result = await streamUpload(req.file.buffer);
+    const result = await streamUpload(req.file.buffer, customFileName);
 
     // 2. Persist the metadata in MongoDB
     const resource = await Resource.create({
       fileUrl: result.secure_url,
       publicId: result.public_id,
-      fileName: req.file.originalname,
+      fileName: `${customFileName}.${req.file.originalname.split(".").pop()}`,
       fileType: req.file.mimetype,
       fileSize: req.file.size,
       description: description?.trim() || null,

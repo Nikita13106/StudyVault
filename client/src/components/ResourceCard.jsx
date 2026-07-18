@@ -76,7 +76,7 @@ export default function ResourceCard({ resource, onDelete }) {
         </div>
 
         {/* DESKTOP ACTIONS */}
-        <div className="hidden sm:flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
+        <div className="hidden md:flex items-center gap-2">
           <a
             href={fileUrl}
             target="_blank"
@@ -106,7 +106,7 @@ export default function ResourceCard({ resource, onDelete }) {
         </div>
 
         {/* MOBILE 3 DOT MENU */}
-        <div className="sm:hidden relative" ref={menuRef}>
+        <div className="md:hidden relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
             className="p-2 rounded-lg hover:bg-gray-100"

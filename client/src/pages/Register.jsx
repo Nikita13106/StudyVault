@@ -19,7 +19,8 @@ export default function Register() {
 
     try {
       await registerUser({ name, email, password });
-      navigate("/"); // ✅ better than window.location
+      // 🔥 already logged in
+      navigate("/resources");
     } catch (err) {
       setError(err.message);
     } finally {

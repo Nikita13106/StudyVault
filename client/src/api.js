@@ -59,6 +59,11 @@ export const registerUser = async (data) => {
 
   const result = await res.json();
   if (!res.ok) throw new Error(result.message);
+
+  // 🔥 AUTO LOGIN (same as loginUser)
+  localStorage.setItem("token", result.token);
+  localStorage.setItem("userId", result.user._id);
+
   return result;
 };
 
